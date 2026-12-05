@@ -45,9 +45,11 @@ Umgebung getrennt (Produktion nur `taskopsmanager://`, Staging nur `taskopsmanag
 Dev-Schema-Build gegen Produktion bekäme seine Auth-Links also abgelehnt. Produktions-Allow-List
 deshalb **nicht** um das Dev-Schema erweitern.
 
-Hinweis: `android.package` ist bei allen Profilen `com.ferash.taskopsmanager` (nur ein Client in
-`google-services.json`, sonst stirbt FCM-Push) — der Staging-Android-Build **ersetzt** die
-Produktions-App auf demselben Gerät. iOS ist über `com.ferash.taskopsmanager.dev` getrennt.
+Hinweis (RR-3): `android.package` ist für `APP_VARIANT=development` (`development`, `preview-staging`)
+`com.ferash.taskopsmanager.dev`, für `production`/`preview` unverändert `com.ferash.taskopsmanager` — ein
+Staging-APK ersetzt die Produktions-App also nicht mehr. Voraussetzung: die `GOOGLE_SERVICES_JSON` der
+EAS-Umgebung `development` enthält einen Firebase-Client für das `.dev`-Package (`app.config.js` bricht
+den Android-EAS-Build sonst mit `[env-guard]` ab). iOS ist über `com.ferash.taskopsmanager.dev` getrennt.
 
 ## Architektur
 

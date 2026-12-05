@@ -7,7 +7,7 @@ Beide App-Varianten nutzen EAS Update über dasselbe EAS-Projekt
 | Build-Profil | Kanal | Branch | Backend | App-Identität |
 |---|---|---|---|---|
 | `production` | `production` | `production` | Produktion | `com.ferash.taskopsmanager`, Schema `taskopsmanager` |
-| `preview-staging` | `staging` | `staging` | Staging | iOS `com.ferash.taskopsmanager.dev`, Schema `taskopsmanagerdev` |
+| `preview-staging` | `staging` | `staging` | Staging | iOS + Android `com.ferash.taskopsmanager.dev`, Schema `taskopsmanagerdev` |
 | `preview`, `development` | – | – | – | kein Kanal → empfängt keine OTA-Updates |
 
 Getrennt wird zweifach: über den **Kanal** (im Build fest eingebrannt) und über

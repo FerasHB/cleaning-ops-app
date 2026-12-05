@@ -5,7 +5,8 @@
 //  1. Firebase-Datei für Android aus der EAS-Dateivariable ziehen
 //     (google-services.json ist gitignored, öffentliches Repo).
 //
-//  2. App-Variante: Der Development-Build bekommt eine EIGENE iOS-Bundle-ID
+//  2. App-Variante: Der Development-Build bekommt eine EIGENE iOS-Bundle-ID,
+//     einen EIGENEN Android-Package-Namen (RR-3, siehe android unten)
 //     und einen eigenen Namen, damit er PARALLEL zur TestFlight-App auf
 //     demselben iPhone leben kann. Vorher teilten sich beide
 //     com.ferash.taskopsmanager — die Installation des TestFlight-Builds hat
@@ -53,8 +54,50 @@ function assertBackendMatchesVariant() {
   }
 }
 
+// Android-Package je Variante (RR-3). Das Produktions-Package kommt
+// unverändert aus app.json.
+const ANDROID_DEV_PACKAGE = "com.ferash.taskopsmanager.dev";
+const androidPackageFor = (config) =>
+  IS_DEV ? ANDROID_DEV_PACKAGE : config.android.package;
+const GOOGLE_SERVICES_FILE =
+  process.env.GOOGLE_SERVICES_JSON ?? "./google-services.json";
+
+// Fail-fast im EAS-Build: Die verwendete google-services.json muss einen
+// Firebase-Android-Client für genau das gebaute Package enthalten. Ohne diese
+// Prüfung bricht erst Gradle spät und mit weniger klarer Meldung ab.
+// Lokal (ohne EAS_BUILD) nicht aktiv, damit `expo config` etc. ohne Datei läuft.
+function assertGoogleServicesClient(androidPackage) {
+  // Nur im Android-EAS-Build. Ist EAS_BUILD_PLATFORM nicht gesetzt, greift
+  // dieser Vorab-Check nicht; dann bricht spätestens der Gradle-Schritt
+  // processGoogleServices mit „No matching client found" ab (kein stiller Fehler).
+  if (process.env.EAS_BUILD !== "true") return;
+  if (process.env.EAS_BUILD_PLATFORM !== "android") return;
+  const fs = require("fs");
+  let packages = [];
+  try {
+    const json = JSON.parse(fs.readFileSync(GOOGLE_SERVICES_FILE, "utf8"));
+    packages = (json.client ?? []).map(
+      (c) => c?.client_info?.android_client_info?.package_name
+    );
+  } catch (e) {
+    throw new Error(
+      `[env-guard] google-services.json nicht lesbar (${GOOGLE_SERVICES_FILE}): ${e.message}`
+    );
+  }
+  if (!packages.includes(androidPackage)) {
+    throw new Error(
+      `[env-guard] google-services.json enthält keinen Firebase-Client für ` +
+        `${androidPackage} (gefunden: ${packages.join(", ") || "keine"}). ` +
+        `Für die Dev-/Staging-Variante die Firebase-Android-App ${ANDROID_DEV_PACKAGE} ` +
+        `anlegen und die neue Datei als GOOGLE_SERVICES_JSON in die EAS-Umgebung ` +
+        `"development" hochladen.`
+    );
+  }
+}
+
 module.exports = ({ config }) => {
   assertBackendMatchesVariant();
+  assertGoogleServicesClient(androidPackageFor(config));
   return buildConfig(config);
 };
 
@@ -92,13 +135,16 @@ const buildConfig = (config) => ({
 
   android: {
     ...config.android,
-    // Der Android-PACKAGE-NAME bleibt bewusst unverändert — auch für die
-    // Dev-Variante. google-services.json enthält genau einen Client für
-    // com.ferash.taskopsmanager; ein abweichendes Package ließe den
-    // Google-Services-Schritt im Build scheitern („No matching client found")
-    // und FCM-Push wäre tot. Eine getrennte Android-Variante bräuchte einen
-    // zweiten Firebase-Client — bewusst nicht Teil dieser Änderung.
-    googleServicesFile:
-      process.env.GOOGLE_SERVICES_JSON ?? "./google-services.json",
+    // RR-3: Die Dev-/Staging-Variante bekommt einen EIGENEN Android-Package-
+    // Namen, damit ein Staging-APK nie die Produktions-App auf demselben Gerät
+    // ersetzt (vorher identisch: Update über die Produktions-Installation,
+    // deren Offline-Queue dann gegen Staging synchronisiert hätte).
+    // Voraussetzung: google-services.json der EAS-Umgebung "development" muss
+    // einen Firebase-Client für ANDROID_DEV_PACKAGE enthalten — sonst scheitert
+    // der Google-Services-Schritt („No matching client found") bzw. FCM-Push.
+    // assertGoogleServicesClient() prüft das im EAS-Build vorab mit klarer
+    // Fehlermeldung.
+    package: androidPackageFor(config),
+    googleServicesFile: GOOGLE_SERVICES_FILE,
   },
 });
