@@ -24,6 +24,7 @@ import { useAppTheme } from "@/hooks/useAppTheme";
 import { recoveryExportDeps, shareRecoveryExportFile } from "@/services/account/recoveryExport";
 import {
   acknowledgeRecoveryExport,
+  ackFailureState,
   classifyRecoveryExportError,
   deleteLocalRecoveryCopy,
   isLocalCopyDeletable,
@@ -97,6 +98,20 @@ export function RecoveryExportSection({
   // Wiederbefüllen nach einem Reset).
   const runRef = useRef(0);
 
+  // S-1: Die Checkbox "außerhalb gesichert" schaltet genau EINEN
+  // Bestätigungsversuch frei. Der Ref ist die synchrone Wahrheit (der State
+  // nur die Anzeige): ein Versuch verbraucht ihn sofort, damit ein zweiter Tap
+  // vor dem nächsten Render oder ein später an einen alten Handler
+  // zugestellter Tap (Reconnect, App wieder aktiv) nichts mehr senden kann.
+  const confirmedRef = useRef(false);
+  // Höchstens eine Bestätigungs-Anfrage gleichzeitig, auch wenn Taps vor dem
+  // nächsten Render ankommen (busy ist dann im Handler noch false).
+  const ackInFlightRef = useRef(false);
+  const setConfirmed = (value: boolean) => {
+    confirmedRef.current = value;
+    setSavedOutside(value);
+  };
+
   // Zurücksetzen von außen (nicht beim ersten Rendern).
   const firstReset = useRef(true);
   useEffect(() => {
@@ -108,6 +123,7 @@ export function RecoveryExportSection({
     setRecordsKnown(false);
     setPhase("idle");
     setPrepared(null);
+    confirmedRef.current = false;
     setSavedOutside(false);
     setErrorKind(null);
     setLocalCopy("present");
@@ -132,7 +148,7 @@ export function RecoveryExportSection({
     setPhase("exporting");
     setErrorKind(null);
     setPrepared(null);
-    setSavedOutside(false);
+    setConfirmed(false);
     setLocalCopy("present");
     try {
       const result = await prepareRecoveryExport(recoveryExportDeps, companyName);
@@ -162,26 +178,30 @@ export function RecoveryExportSection({
   };
 
   const handleAcknowledge = async () => {
-    if (busy || disabled || !savedOutside) return;
+    const confirmed = confirmedRef.current;
+    if (ackInFlightRef.current || busy || disabled || !savedOutside || !confirmed) return;
+    // Bestätigung verbrauchen, BEVOR irgendetwas wartet (S-1).
+    confirmedRef.current = false;
+    ackInFlightRef.current = true;
     const run = ++runRef.current;
     setPhase("acknowledging");
     setErrorKind(null);
     try {
-      await acknowledgeRecoveryExport(recoveryExportDeps, prepared, savedOutside);
+      await acknowledgeRecoveryExport(recoveryExportDeps, prepared, confirmed);
       if (run !== runRef.current) return;
       setPhase("acknowledged");
     } catch (err) {
       if (run !== runRef.current) return;
       const kind = classifyRecoveryExportError(err);
+      const next = ackFailureState(kind);
       setErrorKind(kind);
-      if (kind === "stale") {
-        // Neuer Export nötig — der alte darf nicht noch einmal bestätigt werden.
-        setPrepared(null);
-        setSavedOutside(false);
-        setPhase("idle");
-      } else {
-        setPhase("written");
-      }
+      // Jeder Fehler verlangt eine neue, ausdrückliche Bestätigung; bei
+      // "stale" zusätzlich einen neuen Export (der alte ist ungültig).
+      setConfirmed(next.savedOutside);
+      if (!next.keepPrepared) setPrepared(null);
+      setPhase(next.phase);
+    } finally {
+      ackInFlightRef.current = false;
     }
   };
 
@@ -307,7 +327,7 @@ export function RecoveryExportSection({
               <TouchableOpacity
                 style={styles.checkboxRow}
                 activeOpacity={0.8}
-                onPress={() => setSavedOutside((v) => !v)}
+                onPress={() => setConfirmed(!confirmedRef.current)}
                 disabled={busy || disabled || openCases > 0}
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: savedOutside, disabled: busy || disabled || openCases > 0 }}

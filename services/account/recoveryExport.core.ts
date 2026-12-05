@@ -316,6 +316,23 @@ export async function acknowledgeRecoveryExport(
   }
 }
 
+/**
+ * Zustand nach einer fehlgeschlagenen Bestätigung (S-1, P1-2-Gerätetest).
+ * Die ausdrückliche Bestätigung "außerhalb gesichert" gilt immer nur für EINEN
+ * Versuch: nach jedem Fehler wird sie zurückgesetzt, ein neuer Versuch braucht
+ * einen neuen Checkbox-Tap. Bei "stale" ist der Export selbst ungültig (neu
+ * exportieren); bei allen anderen Fehlern bleibt der geprüfte Export erhalten.
+ */
+export function ackFailureState(kind: RecoveryExportErrorKind): {
+  phase: "idle" | "written";
+  keepPrepared: boolean;
+  savedOutside: false;
+} {
+  return kind === "stale"
+    ? { phase: "idle", keepPrepared: false, savedOutside: false }
+    : { phase: "written", keepPrepared: true, savedOutside: false };
+}
+
 // =========================================================
 // S1.8: lokale Kopie löschen
 // =========================================================

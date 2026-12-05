@@ -260,9 +260,12 @@ test("Komponente: Bestätigung nur im eigenen Button mit Checkbox; Teilen bestä
   const src = read("features/profile/components/RecoveryExportSection.tsx");
   const ackCalls = src.match(/acknowledgeRecoveryExport\(/g) ?? [];
   assert.equal(ackCalls.length, 1);
-  assert.match(src, /acknowledgeRecoveryExport\(recoveryExportDeps, prepared, savedOutside\)/);
+  // S-1: bestätigt wird mit der verbrauchten Checkbox-Bestätigung (Verhalten:
+  // scripts/check-recovery-ack-reconfirm.mjs).
+  assert.match(src, /acknowledgeRecoveryExport\(recoveryExportDeps, prepared, confirmed\)/);
+  assert.match(src, /const confirmed = confirmedRef\.current;/);
   const share = src.slice(src.indexOf("const handleShare"), src.indexOf("const handleAcknowledge"));
-  assert.doesNotMatch(share, /acknowledge|setPhase\("acknowledged"\)|setSavedOutside\(true\)/);
+  assert.doesNotMatch(share, /acknowledge|setPhase\("acknowledged"\)|setSavedOutside\(true\)|setConfirmed\(true\)|confirmedRef/);
   assert.doesNotMatch(src, /Alert\.alert/);
   assert.doesNotMatch(src, /\bt\(\s*"[^"]*"\s*\)\s*\?\?/);
 });
