@@ -37,6 +37,15 @@
   250 ms raus, 1,5 s Pause nach „gespeichert").
 
 ## Priorität 1
+- **Admin Job Cancellation (Storniert)** — fehlende Funktion: Admin der eigenen
+  Firma storniert einen Auftrag mit Grund/`cancelled_at`/`cancelled_by`, ohne
+  Arbeitszeiten, Zuweisungen oder Protokolle zu verändern; Start/Fortsetzen
+  gesperrt; Offline-Endgültigkeit; Filter/KPIs/Kalender/Timesheets; Vorkommen
+  wiederkehrender Aufträge; Push + Übersetzungen de/en/ar/tr; Rollout erst nach
+  Client-Release + Mindest-Build-Gate. Konzept: `docs/admin-job-cancellation.md`.
+  Noch NICHT umgesetzt (offene Owner-Entscheidungen O-1 bis O-4).
+- **RR-3 Android applicationId-Trennung** — Staging-/Dev-Build ersetzt sonst die
+  Production-App (gleiches `com.ferash.taskopsmanager`).
 - Offline-Fehler in der Employee App weiter reduzieren.
 - Kommentare UI schöner machen. ← Zeitstempel erledigt (30.06.2026)
 - Foto-Upload UX verbessern.
