@@ -49,7 +49,9 @@ Hinweis (RR-3): `android.package` ist für `APP_VARIANT=development` (`developme
 `com.ferash.taskopsmanager.dev`, für `production`/`preview` unverändert `com.ferash.taskopsmanager` — ein
 Staging-APK ersetzt die Produktions-App also nicht mehr. Voraussetzung: die `GOOGLE_SERVICES_JSON` der
 EAS-Umgebung `development` enthält einen Firebase-Client für das `.dev`-Package (`app.config.js` bricht
-den Android-EAS-Build sonst mit `[env-guard]` ab). iOS ist über `com.ferash.taskopsmanager.dev` getrennt.
+den Android-EAS-Build sonst mit `[env-guard]` ab). EAS-Credentials sind pro applicationId: `.dev` braucht einen
+eigenen FCM-V1-Key und einen eigenen Keystore (erster Build interaktiv). Staging-OTA/Android-Fingerprint: siehe
+`docs/ota-updates.md`. iOS ist über `com.ferash.taskopsmanager.dev` getrennt.
 
 ## Architektur
 

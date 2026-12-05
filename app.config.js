@@ -7,8 +7,8 @@
 //
 //  2. App-Variante: Der Development-Build bekommt eine EIGENE iOS-Bundle-ID,
 //     einen EIGENEN Android-Package-Namen (RR-3, siehe android unten)
-//     und einen eigenen Namen, damit er PARALLEL zur TestFlight-App auf
-//     demselben iPhone leben kann. Vorher teilten sich beide
+//     und einen eigenen Namen, damit er PARALLEL zur TestFlight-/Store-App auf
+//     demselben Gerät (iPhone und Android) leben kann. Vorher teilten sich beide
 //     com.ferash.taskopsmanager — die Installation des TestFlight-Builds hat
 //     den Development-Client also schlicht überschrieben. Danach öffnete die
 //     Metro-URL (exp+cleaning-employee-app-2://expo-development-client/?url=…)
