@@ -105,7 +105,10 @@ export function RecoveryExportSection({
   // zugestellter Tap (Reconnect, App wieder aktiv) nichts mehr senden kann.
   const confirmedRef = useRef(false);
   // Höchstens eine Bestätigungs-Anfrage gleichzeitig, auch wenn Taps vor dem
-  // nächsten Render ankommen (busy ist dann im Handler noch false).
+  // nächsten Render ankommen (busy ist dann im Handler noch false). Wird
+  // während einer Anfrage zurückgesetzt und neu exportiert, bleibt ein neuer
+  // Bestätigen-Tap bis zum Ende der alten Anfrage wirkungslos; die
+  // Bestätigung wird dabei nicht verbraucht (sicher, nur ohne Rückmeldung).
   const ackInFlightRef = useRef(false);
   const setConfirmed = (value: boolean) => {
     confirmedRef.current = value;
@@ -189,6 +192,9 @@ export function RecoveryExportSection({
     try {
       await acknowledgeRecoveryExport(recoveryExportDeps, prepared, confirmed);
       if (run !== runRef.current) return;
+      // Auch ein während der Anfrage an einen alten Handler zugestellter
+      // Checkbox-Tap gilt nicht über diesen Versuch hinaus.
+      confirmedRef.current = false;
       setPhase("acknowledged");
     } catch (err) {
       if (run !== runRef.current) return;

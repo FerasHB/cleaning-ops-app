@@ -362,6 +362,22 @@ test("re-checking and tapping again while a request is in flight sends no second
   assert.equal(env.deps.acks, 1);
 });
 
+test("a checkbox tap delivered during a successful request does not arm another acknowledgement", async () => {
+  const env = mountSection();
+  await exportAndCheck(env);
+  const box = findCheckbox(env.root.tree);
+  const button = findAckButton(env.root.tree);
+  press(button);
+  box.props.onPress(); // alter Handler, Anfrage läuft noch
+  await flush();
+  env.deps.resolveAck();
+  await flush();
+  assert.ok(has(env.root.tree, ACKED));
+  button.props.onPress(); // später an den alten Bestätigen-Handler zugestellt
+  await flush();
+  assert.equal(env.deps.acks, 1, "keine zweite Bestätigung nach Erfolg");
+});
+
 test("a tap delivered to the pre-failure handler cannot bypass re-confirmation", async () => {
   const env = mountSection();
   await exportAndCheck(env);
