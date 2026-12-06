@@ -10,6 +10,17 @@
 
 ## Zuletzt erledigt
 
+### 2026-12-06 — Release-Readiness Work Recovery
+- **S-1 behoben (#155):** Nach einer fehlgeschlagenen Export-Bestätigung braucht
+  jeder neue Versuch einen neuen, ausdrücklichen Checkbox-Tap. Das Doppel-Tap-Race
+  (zwei Acks) ist ebenfalls behoben. Die Verhaltenstests
+  (`scripts/check-recovery-ack-reconfirm.mjs`) laufen in CI.
+- **RR-3 erledigt (#154):** Die Dev-/Staging-Variante hat das eigene Android-Package
+  `com.ferash.taskopsmanager.dev`.
+- **Konzept Admin Job Cancellation (#153)** liegt vor, ist aber nicht umgesetzt.
+- **P1-2 Geräte-Validierung:** iOS und Android sind **teilweise abgeschlossen**.
+  Release-Blocker und zurückgestellte Tests stehen in `docs/release-readiness.md`.
+
 ### 2026-07-06 — Branch `ai/daily-task-2026-07-06`
 - **Ergebniszähler in der Jobliste ausgeblendet, wenn 0 Treffer:** Über dem
   `EmptyState` stand vorher zusätzlich „0 Jobs" — doppelt gemoppelt mit der
@@ -44,8 +55,13 @@
   wiederkehrender Aufträge; Push + Übersetzungen de/en/ar/tr; Rollout erst nach
   Client-Release + Mindest-Build-Gate. Konzept: `docs/admin-job-cancellation.md`.
   Noch NICHT umgesetzt (offene Owner-Entscheidungen O-1 bis O-4).
-- **RR-3 Android applicationId-Trennung** — Staging-/Dev-Build ersetzt sonst die
-  Production-App (gleiches `com.ferash.taskopsmanager`).
+- **Release-Blocker Work Recovery** (Details: `docs/release-readiness.md`):
+  B-3 gezielte Staging-Validierung auf neuen iOS-/Android-Builds (Offline-Ack →
+  Reconnect, Push-Anzeige), B-4 RR-2-Wortlaut ohne unbelegte Backup-Garantie,
+  B-5 fünf Production-Migrationen (erst nach B-3), B-6 Production-Builds und
+  Store-Submission. OF-1 bleibt Root Cause Unknown.
+- F-2 (P2): vermuteter Touch-Through beim Schließen des Share Sheets (iOS 26),
+  nicht als plattformweit belegt.
 - Offline-Fehler in der Employee App weiter reduzieren.
 - Kommentare UI schöner machen. ← Zeitstempel erledigt (30.06.2026)
 - Foto-Upload UX verbessern.
