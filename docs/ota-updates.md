@@ -7,7 +7,7 @@ Beide App-Varianten nutzen EAS Update über dasselbe EAS-Projekt
 | Build-Profil | Kanal | Branch | Backend | App-Identität |
 |---|---|---|---|---|
 | `production` | `production` | `production` | Produktion | `com.ferash.taskopsmanager`, Schema `taskopsmanager` |
-| `preview-staging` | `staging` | `staging` | Staging | iOS `com.ferash.taskopsmanager.dev`, Schema `taskopsmanagerdev` |
+| `preview-staging` | `staging` | `staging` | Staging | iOS + Android `com.ferash.taskopsmanager.dev`, Schema `taskopsmanagerdev` |
 | `preview`, `development` | – | – | – | kein Kanal → empfängt keine OTA-Updates |
 
 Getrennt wird zweifach: über den **Kanal** (im Build fest eingebrannt) und über
@@ -57,6 +57,15 @@ OTA nur für kompatible JS-/TS-/Asset-Änderungen. **Neuer nativer Build nötig*
 bei: Expo-SDK-/React-Native-Upgrade, neuem/aktualisiertem nativen Modul,
 Config-Plugins, Berechtigungen/`infoPlist`, Icon/Splash, Schema/Bundle-ID,
 `google-services.json`.
+
+**Android-Staging seit RR-3 (`com.ferash.taskopsmanager.dev`):** Die Android-Runtime hasht den
+*Inhalt* von `googleServicesFile`. Die EAS-Umgebung `development` nutzt eine `google-services.json`
+mit dem zusätzlichen `.dev`-Client, Production weiterhin die Datei nur mit dem Prod-Client (darf
+NICHT ersetzt werden, sonst ändert sich die Production-Runtime). Für `ota:staging` muss die lokal
+verwendete Datei inhaltsgleich mit der EAS-Datei `development` sein, z. B.
+`GOOGLE_SERVICES_JSON=/pfad/zur/dev-google-services.json npm run ota:staging`; vorher die Runtime mit
+`APP_VARIANT=development npx expo-updates runtimeversion:resolve --platform android` gegen den Build
+vergleichen. Lokales `APP_VARIANT=development npx expo run:android` braucht dieselbe Datei.
 
 **Fingerprint beachten:** Die Runtime wird aus den nativen Eingaben
 berechnet. `fingerprint.config.js` nimmt genau zwei Dinge bewusst heraus:
