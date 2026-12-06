@@ -153,6 +153,7 @@ Stornierung gilt **nur für ein Vorkommen** (Zeile mit `parent_job_id`), nicht f
 
 ## Danach (eigene, freigabepflichtige Schritte)
 
-- **Spray Out:** `9411c025` und `fe673e7d` stornieren, falls nicht gearbeitet wurde.
-- **`97386f87`:** zuerst Session-Review mit realer Endzeit, danach normaler Abschluss.
+- **Kundenfirma (2 Aufträge):** stornieren, falls nicht gearbeitet wurde.
+- **Kundenfirma (1 Auftrag mit 23,94-h-Sitzung):** zuerst Session-Review mit realer Endzeit, danach normaler Abschluss.
+- Konkrete Auftrags-IDs stehen nur in der internen Betriebsdokumentation, nicht im Repo.
 - **Weitere 12 Aufträge** anderer Firmen (Demo und Altdaten): nur auf Entscheidung der jeweiligen Firma bzw. des Owners.

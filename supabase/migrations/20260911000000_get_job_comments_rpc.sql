@@ -15,7 +15,7 @@
 --   die UI zeigt den Fallback "Unbekannt". Admins reproduzieren das nicht
 --   (Policy "admin read profiles in own company").
 --
---   Der Push-Text ist dagegen korrekt ("Feras Hababa"), weil
+--   Der Push-Text ist dagegen korrekt (z. B. "Ada Admin"), weil
 --   notify_job_comment() ein SECURITY-DEFINER-Trigger ist und profiles
 --   ungefiltert liest — das isoliert den Fehler eindeutig auf den
 --   client-seitigen, RLS-gefilterten Lesepfad, NICHT auf Daten/Frontend.
