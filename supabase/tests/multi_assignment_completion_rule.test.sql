@@ -250,7 +250,7 @@ begin
   perform pg_temp.note('F','Beendete Sitzung ohne employee_completed_at -> in_progress','in_progress',
     pg_temp.eval('c9a40000-0000-0000-0000-00000000000f'));
 
-  -- CASE F2: wie F, aber neben einem fertigen Kollegen (Produktionsmuster 97386f87)
+  -- CASE F2: wie F, aber neben einem fertigen Kollegen (Produktionsmuster)
   perform pg_temp.mkjob('c9a40000-0000-0000-0000-0000000000f2', 'in_progress', A);
   v_a := pg_temp.asg('c9a40000-0000-0000-0000-0000000000f2', A, t0, null, null, 'sessions');
   perform pg_temp.sess(v_a, A, t0, t1);

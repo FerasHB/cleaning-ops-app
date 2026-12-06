@@ -15,7 +15,7 @@
 -- =========================================================
 -- ZWECK
 --   Zwei im Feld belegte Probleme schliessen (siehe Vorfall 2026-09-16,
---   Aufträge 5ca1b43b… / 8452d630…):
+--   zwei betroffene Produktionsaufträge):
 --
 --   P1  Ein Zugewiesener konnte einen Auftrag ABSCHLIESSEN, ohne ihn selbst
 --       gestartet zu haben. Der Auftrag galt damit fuer ALLE als erledigt,

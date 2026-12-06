@@ -1,8 +1,8 @@
 # Web-Version auf Mobile-App-Stand bringen
 
 > Stand: 2026-06-09 · Planungsdokument (kein Code geändert).
-> Web-Repo: `/Users/ferashababa/admin-panel` (Next.js 16, eigenes Git-Repo).
-> Mobile-Repo: `/Users/ferashababa/cleaning-employee-app-2` (Expo/RN).
+> Web-Repo: `~/admin-panel` (Next.js 16, eigenes Git-Repo).
+> Mobile-Repo: `~/cleaning-employee-app-2` (Expo/RN).
 > Beide nutzen **dasselbe** Supabase-Projekt (`ivzsbspopudqgobunsdv`).
 >
 > **Verhältnis zu anderen Docs:** Ergänzt `docs/APP_REVIEW_AND_WEB_PLAN.md` (Gesamt-Review).

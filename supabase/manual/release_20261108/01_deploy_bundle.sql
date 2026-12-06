@@ -22,7 +22,7 @@ end $pre$;
 -- MIGRATION: Mehrfachzuweisung — sichere Abschlussregel
 -- Datum: 2026-10-29
 -- =========================================================
--- PROBLEM (Produktions-Audit 2026-10-27, Spray Out):
+-- PROBLEM (Produktions-Audit 2026-10-27, eine Kundenfirma):
 --   16 Auftraege haengen dauerhaft auf 'in_progress'. 13 davon folgen
 --   demselben Muster: eine Mitarbeiterin hat gestartet UND abgeschlossen,
 --   ein weiterer Zugewiesener hat NIE gestartet, keine offene Sitzung.

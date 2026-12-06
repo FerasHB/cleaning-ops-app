@@ -1,7 +1,7 @@
 # Cleaning Employee App – Technischer Review & Web-Version Plan
 
 > Stand: 2026-06-09 (aktualisiert) · Mobile-Branch `feature/job-detail-polish`
-> Web-Repo: `/Users/ferashababa/admin-panel` (Next.js, **eigenes Git-Repo**, nicht Teil der Mobile-App).
+> Web-Repo: `~/admin-panel` (Next.js, **eigenes Git-Repo**, nicht Teil der Mobile-App).
 > Basis: vollständige Code-Analyse beider Projekte (Schema/RLS/RPCs, Contexts, Services, Offline,
 > Edge Functions, Screens/Pages, Routing, Theme, Config). Keine Code-Änderungen vorgenommen.
 >
@@ -170,7 +170,7 @@ Web garantiert auseinander — das sieht man bereits (Web kennt Recurring/Kommen
 
 ## 8. Web-Version: Ausgangslage — es existiert bereits ein Dashboard
 
-**Repo:** `/Users/ferashababa/admin-panel` (separates Git-Repo).
+**Repo:** `~/admin-panel` (separates Git-Repo).
 **Stack:** Next.js **16.2.3** (App Router, RSC), React **19.2.4**, TypeScript, **Tailwind v4**,
 `@supabase/ssr` (Cookie-basiertes SSR-Auth) + `supabase-js`, `lucide-react`, `date-fns`, `motion`,
 `clsx`, `tailwind-merge`. Deployt vermutlich auf Vercel-Klasse-Infra.
@@ -496,13 +496,13 @@ das Web von „funktioniert" zu „verkaufbar" heben.
 
 ### Anhang: Belege (Kurzreferenz)
 
-**Mobile** (`/Users/ferashababa/cleaning-employee-app-2`)
+**Mobile** (`~/cleaning-employee-app-2`)
 - RLS/RPCs/Schema: `lib/schema.sql` · Realtime+Offline: `context/JobContext.tsx:313`
 - Job-Service (Push `:564`, kein Pagination `:171`): `services/jobs/jobs.service.ts`
 - Recurring-Tages-Status: `utils/jobSchedule.ts:6-12` · Kommentare nicht live: `features/jobs/hooks/useJobComments.ts`
 - Onboarding-Fragilität: `services/auth/registerAdmin.ts`
 
-**Web** (`/Users/ferashababa/admin-panel`)
+**Web** (`~/admin-panel`)
 - Admin-Guard: `lib/supabase/middleware.ts`, `proxy.ts` · Atomares Onboarding: `app/register/page.tsx`
 - Realtime (Direkt-Merge): `hooks/use-admin-jobs.ts:62-90` · Stale Typen: `lib/supabase/database.types.ts`
 - `(emp.email)`-Bug: `app/(admin)/jobs/new/page.tsx:188` · Status frei setzbar: `app/(admin)/jobs/[id]/page.tsx`

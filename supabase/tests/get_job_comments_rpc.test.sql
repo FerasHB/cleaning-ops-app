@@ -52,7 +52,7 @@ begin;
 -- ── Fixdaten (eigener ID-Raum 9x1000000…, damit der Test auch gegen eine
 --    befuellte Umgebung wie Staging kollisionsfrei laeuft) ──
 -- Firma A = 95100000…0001 | Firma B = 95100000…0002
--- Admin A  = 96100000…0001 ("Feras Hababa")
+-- Admin A  = 96100000…0001 ("Ada Admin")
 -- PRIMAER  = 96100000…0002 ("Emil Primaer")   jobs.assigned_to von J1 + Zuweisung
 -- SEKUNDAER= 96100000…0003 ("Sina Sekundaer") NUR job_assignments auf J1
 -- FREMD A  = 96100000…0004 ("Uwe Unassigned") Firma A, J1 nicht zugewiesen
@@ -60,7 +60,7 @@ begin;
 do $$
 begin
   insert into auth.users (instance_id,id,aud,role,email,raw_user_meta_data) values
-    ('00000000-0000-0000-0000-000000000000','96100000-0000-0000-0000-000000000001','authenticated','authenticated','gjc-adminA@example.test','{"full_name":"Feras Hababa"}'),
+    ('00000000-0000-0000-0000-000000000000','96100000-0000-0000-0000-000000000001','authenticated','authenticated','gjc-adminA@example.test','{"full_name":"Ada Admin"}'),
     ('00000000-0000-0000-0000-000000000000','96100000-0000-0000-0000-000000000002','authenticated','authenticated','gjc-primaer@example.test','{"full_name":"Emil Primaer"}'),
     ('00000000-0000-0000-0000-000000000000','96100000-0000-0000-0000-000000000003','authenticated','authenticated','gjc-sekundaer@example.test','{"full_name":"Sina Sekundaer"}'),
     ('00000000-0000-0000-0000-000000000000','96100000-0000-0000-0000-000000000004','authenticated','authenticated','gjc-fremd@example.test','{"full_name":"Uwe Unassigned"}'),
@@ -71,7 +71,7 @@ end $$;
 -- handle_new_user ist in der lokalen Baseline nicht enthalten — Profile
 -- explizit anlegen (gleiches Vorgehen wie secondary_assignee_unread_comments).
 insert into public.profiles (id, full_name) values
-  ('96100000-0000-0000-0000-000000000001','Feras Hababa'),
+  ('96100000-0000-0000-0000-000000000001','Ada Admin'),
   ('96100000-0000-0000-0000-000000000002','Emil Primaer'),
   ('96100000-0000-0000-0000-000000000003','Sina Sekundaer'),
   ('96100000-0000-0000-0000-000000000004','Uwe Unassigned'),
@@ -185,18 +185,18 @@ declare v text;
 begin
   v := pg_temp.comments_as('96100000-0000-0000-0000-000000000001','97100000-0000-0000-0000-000000000001');
   insert into _r values (1,'Admin A: alle Autornamen auf J1',
-    '0001:Feras Hababa | 0002:Emil Primaer | 0003:Sina Sekundaer | NULL:<null>', v);
+    '0001:Ada Admin | 0002:Emil Primaer | 0003:Sina Sekundaer | NULL:<null>', v);
   raise notice 'CASE 1 -> %', v;
 end $$;
 
 -- CASE 2 (DER FIX): zugewiesener Mitarbeiter (Legacy-Primaer) sieht den
--- ADMIN-Namen "Feras Hababa" statt "Unbekannt" — und eigenen + Kollegen-Namen.
+-- ADMIN-Namen "Ada Admin" statt "Unbekannt" — und eigenen + Kollegen-Namen.
 do $$
 declare v text;
 begin
   v := pg_temp.comments_as('96100000-0000-0000-0000-000000000002','97100000-0000-0000-0000-000000000001');
   insert into _r values (2,'PRIMAER-Mitarbeiter: sieht Admin- + Kollegen-Namen',
-    '0001:Feras Hababa | 0002:Emil Primaer | 0003:Sina Sekundaer | NULL:<null>', v);
+    '0001:Ada Admin | 0002:Emil Primaer | 0003:Sina Sekundaer | NULL:<null>', v);
   raise notice 'CASE 2 -> %', v;
 end $$;
 
@@ -206,7 +206,7 @@ declare v text;
 begin
   v := pg_temp.comments_as('96100000-0000-0000-0000-000000000003','97100000-0000-0000-0000-000000000001');
   insert into _r values (3,'SEKUNDAER-Mitarbeiter: sieht Admin- + Kollegen-Namen',
-    '0001:Feras Hababa | 0002:Emil Primaer | 0003:Sina Sekundaer | NULL:<null>', v);
+    '0001:Ada Admin | 0002:Emil Primaer | 0003:Sina Sekundaer | NULL:<null>', v);
   raise notice 'CASE 3 -> %', v;
 end $$;
 
